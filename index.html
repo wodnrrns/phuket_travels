@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>푸켓 가족 여행 일정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .mapboxgl-popup {
+            max-width: 200px;
+            font: 400 15px/22px 'Inter', sans-serif;
+        }
+        .mapboxgl-popup-content h3 {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        .mapboxgl-popup-content p {
+            font-size: 0.9em;
+            margin-bottom: 3px;
+        }
+        .custom-marker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-indigo-100 to-purple-100 font-inter text-gray-900 p-4 sm:p-8 md:p-12">
+        <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 lg:p-12 border border-indigo-200">
+            <!-- 여행 개요 -->
+            <header class="text-center mb-10 pb-6 border-b-2 border-indigo-200">
+                <h1 class="text-5xl font-extrabold text-indigo-700 mb-4">푸켓 가족 여행</h1>
+                <p class="text-2xl text-gray-700 mb-2">2025년 9월 21일 ~ 2025년 10월 2일</p>
+                <p class="text-xl text-gray-600">12일 11박 | 태국 푸켓</p>
+            </header>
+
+            <!-- 숙소별 일정 -->
+            <section class="mb-10">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8 text-center">주요 숙소 및 일정</h2>
+                <div class="space-y-8" id="accommodations-container">
+                    <!-- 숙소 카드들이 JavaScript로 삽입됩니다 -->
+                </div>
+            </section>
+
+            <!-- 푸켓 전체 지도 (Mapbox 적용) -->
+            <section class="mt-12 text-center">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8">푸켓 주요 이동 경로 (Mapbox 지도)</h2>
+                <div class="bg-gray-100 rounded-xl p-6 shadow-inner border border-gray-300">
+                    <p class="text-lg text-gray-700 mb-4">
+                        아래 지도는 Mapbox를 사용하여 푸켓 내 주요 숙소들의 위치를 <strong>핀으로 표시</strong>하고, 여행 동선에 따른 <strong>예상 경로를 선으로 연결</strong>하여 보여줍니다. 지도를 확대/축소하거나 이동하여 상세 정보를 확인해 보세요.
+                    </p>
+                    <!-- 마커 필터 컨트롤 -->
+                    <div class="mb-4 flex flex-wrap justify-center gap-3">
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-accommodations" checked class="form-checkbox h-5 w-5 text-indigo-600">
+                            <span class="ml-2 text-gray-700">🏨 숙소</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-restaurants" class="form-checkbox h-5 w-5 text-green-600">
+                            <span class="ml-2 text-gray-700">🍽️ 식당</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-attractions" checked class="form-checkbox h-5 w-5 text-orange-600">
+                            <span class="ml-2 text-gray-700">🏝️ 관광지</span>
+                        </label>
+                    </div>
+                    <div id="map" class="w-full rounded-lg shadow-md" style="height: 500px;"></div>
+                    <div class="mt-4 p-3 bg-white rounded-lg">
+                        <div class="text-sm text-gray-600">
+                            <span class="font-semibold">범례:</span>
+                            <span class="ml-4">✈️ 공항</span>
+                            <span class="ml-4">📍 숙소</span>
+                            <span class="ml-4">🍽️ 식당</span>
+                            <span class="ml-4">🏖️ 해변</span>
+                            <span class="ml-4">🌅 전망대</span>
+                            <span class="ml-4">🛕 사원</span>
+                            <span class="ml-4">🛍️ 시장</span>
+                            <span class="ml-4">🎯 액티비티</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="text-center mt-12 pt-6 border-t-2 border-indigo-200 text-gray-600">
+                <p class="text-lg">즐거운 푸켓 가족 여행 되세요!</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // 여행 일정 데이터
+        const tripData = {
+            title: "푸켓 가족 여행",
+            dates: "2025년 9월 21일 ~ 2025년 10월 2일",
+            duration: "12일 11박",
+            destination: "태국 푸켓",
+            accommodations: [
+                {
+                    id: "airport",
+                    name: "더 벨 에어포트 푸켓 호텔",
+                    period: "2025년 9월 21일 ~ 9월 22일 (1박)",
+                    description: "푸켓 국제공항 인근에 위치한 호텔에서 첫날 편안하게 휴식하며 여행 시작",
+                    location: "푸켓 국제공항 (HKT) 주변",
+                    image: "https://placehold.co/600x400/9AD1D4/1F3F49?text=더+벨+에어포트+푸켓+호텔",
+                    mapLink: "https://www.google.com/maps/search/The+Bell+Airport+Phuket+Hotel",
+                    coordinates: [98.3090, 8.1140],
+                    attractions: [
+                        { name: "나이양 비치 (Nai Yang Beach)", type: "beach", coordinates: [98.2973, 8.0881], description: "공항에서 가까운 조용한 해변. 일몰이 아름답고 가족 단위 여행에 적합" },
+                        { name: "시리나트 국립공원", type: "nature", coordinates: [98.2980, 8.0950], description: "맹그로브 숲과 해변이 어우러진 국립공원. 자연 산책로와 조류 관찰 가능" },
+                        { name: "스플래시 정글 워터파크", type: "activity", coordinates: [98.3050, 8.0620], description: "태국 최대 규모의 워터파크. 다양한 슬라이드와 파도풀이 있어 가족 여행에 인기" },
+                        { name: "나이양 비치 마켓", type: "market", coordinates: [98.2960, 8.0875], description: "현지 해산물과 태국 길거리 음식을 맛볼 수 있는 야시장" }
+                    ],
+                    restaurants: [
+                        { name: "Butterfly Restaurant", rating: 4.5, reviewCount: "Trip.com", distance: "차량 5분", menu: "태국 음식, 해산물, 서양식", description_kr: "나이양 해변가에 위치한 아름다운 레스토랑으로, 태국 요리와 해산물 요리가 유명합니다." },
+                        { name: "The Pig & Whistle", rating: 4.4, reviewCount: "높음", distance: "차량 7분", menu: "영국식 펍 요리, 스테이크", description_kr: "나이양 해변 근처의 인기 있는 영국식 펍으로, 편안한 분위기에서 다양한 서양 음식을 즐길 수 있습니다." },
+                        { name: "Mama's Kitchen", rating: 4.3, reviewCount: "높음", distance: "차량 6분", menu: "다양한 태국 요리, 해산물", description_kr: "현지인이 추천하는 태국 맛집으로, 정통 태국 음식의 맛을 저렴한 가격에 느낄 수 있습니다." },
+                        { name: "Green Mango Restaurant", rating: 4.2, reviewCount: "좋음", distance: "차량 5분", menu: "태국 전통 요리", description_kr: "신선한 재료로 만든 똠얌꿍, 팟타이 등 다양한 태국 전통 요리를 맛볼 수 있는 곳입니다." },
+                        { name: "Pizzeria Da Stefano", rating: 4.0, reviewCount: "좋음", distance: "차량 8분", menu: "정통 이탈리안 피자", description_kr: "푸켓에서 수준급의 이탈리안 피자를 맛볼 수 있는 레스토랑입니다. 다양한 종류의 피자를 제공합니다." }
+                    ].sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                },
+                {
+                    id: "karon",
+                    name: "슈가 마리나 호텔 - ART - 카론 비치",
+                    period: "2025년 9월 22일 ~ 9월 28일 (6박)",
+                    description: "카론 비치 근처의 호텔에서 푸켓의 아름다운 해변과 다양한 레스토랑, 활동을 즐기는 여유로운 일정",
+                    location: "카론 비치",
+                    image: "https://placehold.co/600x400/FFB8D2/1F3F49?text=슈가+마리나+호텔+-+ART",
+                    mapLink: "https://www.google.com/maps/search/Sugar+Marina+Hotel+ART+Karon+Beach",
+                    coordinates: [98.299, 7.824],
+                    attractions: [
+                        { name: "카론 비치 (Karon Beach)", type: "beach", coordinates: [98.2815, 7.8463], description: "푸켓에서 세 번째로 긴 해변. 백사장이 넓고 파도가 적당해 수영과 서핑 모두 가능" },
+                        { name: "카론 뷰포인트 (Karon Viewpoint)", type: "viewpoint", coordinates: [98.2960, 7.8030], description: "카타노이, 카타, 카론 비치를 한눈에 볼 수 있는 전망대. 일몰 명소로 유명" },
+                        { name: "왓 찰롱 (Wat Chalong)", type: "temple", coordinates: [98.3365, 7.8461], description: "푸켓에서 가장 유명한 불교 사원. 화려한 장식과 거대한 불탑이 인상적" },
+                        { name: "빅부다 (Big Buddha)", type: "landmark", coordinates: [98.3125, 7.8074], description: "높이 45m의 거대한 하얀 불상. 푸켓 전경을 360도로 볼 수 있는 명소" },
+                        { name: "카론 템플 마켓", type: "market", coordinates: [98.2985, 7.8245], description: "매주 화요일, 금요일 열리는 현지 시장. 저렴한 가격에 다양한 먹거리와 기념품 판매" },
+                        { name: "디노파크 미니골프", type: "activity", coordinates: [98.2964, 7.8199], description: "공룡 테마의 미니골프장. 가족과 함께 즐기기 좋은 액티비티" },
+                        { name: "프롬텝 케이프 (Promthep Cape)", type: "viewpoint", coordinates: [98.3044, 7.7619], description: "푸켓 최남단의 일몰 명소. 안다만 해의 환상적인 일몰을 감상할 수 있음" }
+                    ],
+                    restaurants: [
+                        { name: "Soul Phuket", rating: 4.8, reviewCount: "120개", distance: "도보 1분", menu: "비건 음식, 유럽식 요리", description_kr: "호텔 근처에 있는 비건 전문 레스토랑으로, 창의적인 비건 요리를 즐길 수 있습니다." },
+                        { name: "Sabaijai Cafe", rating: 4.7, reviewCount: "1,284개", distance: "도보 5분", menu: "태국식 커리, 신선한 해산물", description_kr: "카론 비치에서 인기 있는 카페 겸 레스토랑입니다. 특히 해산물 요리가 신선하고 맛있습니다." },
+                        { name: "MINT Bar & Restaurant", rating: 4.6, reviewCount: "747개", distance: "도보 5분", menu: "피자, 다양한 칵테일", description_kr: "맛있는 피자와 훌륭한 칵테일로 유명한 곳입니다. 저녁에는 라이브 음악도 즐길 수 있습니다." },
+                        { name: "Napoli In Vespa Pizzeria Phuket", rating: 4.6, reviewCount: "431개", distance: "도보 5분", menu: "정통 이탈리안 피자", description_kr: "정통 화덕 피자를 맛볼 수 있는 곳입니다. 푸켓에서 최고의 이탈리안 피자 중 하나로 꼽힙니다." },
+                        { name: "Two Chefs Karon Beach", rating: 4.4, reviewCount: "3,682개", distance: "도보 10분", menu: "태국 요리, 스웨덴식 미트볼", description_kr: "다양한 태국 요리와 서양식 메뉴를 제공하는 인기 레스토랑입니다. 가족 단위 여행객에게 좋습니다." }
+                    ].sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                },
+                {
+                    id: "clubmed",
+                    name: "클럽메드 푸켓",
+                    period: "2025년 9월 28일 ~ 10월 2일 (4박)",
+                    description: "클럽메드 푸켓에서 다양한 액티비티(수영, 골프, 요가 등)와 편안한 휴식을 즐기며 가족들과 즐거운 시간",
+                    location: "클럽메드 푸켓 (카론 비치 근처)",
+                    image: "https://placehold.co/600x400/A3D9CA/2E3B4E?text=클럽메드+푸켓",
+                    mapLink: "https://www.google.com/maps/place/Club+Med+Phuket",
+                    coordinates: [98.2917, 7.8285],
+                    attractions: [
+                        { name: "카타 비치 (Kata Beach)", type: "beach", coordinates: [98.2963, 7.8218], description: "서핑과 스노클링에 적합한 해변. 가족 친화적이며 레스토랑과 상점이 많음" },
+                        { name: "카타노이 비치 (Kata Noi Beach)", type: "beach", coordinates: [98.2935, 7.8067], description: "카타 비치보다 조용하고 한적한 해변. 럭셔리 리조트들이 위치" },
+                        { name: "써프 하우스 푸켓 (Surf House Phuket)", type: "activity", coordinates: [98.2987, 7.8195], description: "인공 파도 서핑 체험장. 초보자도 안전하게 서핑을 배울 수 있음" },
+                        { name: "카타 나이트 마켓", type: "market", coordinates: [98.2985, 7.8195], description: "매일 저녁 열리는 야시장. 다양한 태국 음식과 기념품 쇼핑 가능" },
+                        { name: "프리덤 비치 (Freedom Beach)", type: "beach", coordinates: [98.2775, 7.8905], description: "보트나 정글 트레킹으로만 갈 수 있는 비밀 해변. 맑은 물과 하얀 모래로 유명" },
+                        { name: "정실론 쇼핑몰", type: "shopping", coordinates: [98.3672, 7.8901], description: "푸켓 최대 쇼핑몰. 다양한 브랜드와 레스토랑, 영화관 등이 입점" },
+                        { name: "사이먼 카바레 쇼", type: "entertainment", coordinates: [98.3646, 7.9073], description: "화려한 의상과 무대로 유명한 레이디보이 쇼. 가족 관람 가능" },
+                        { name: "푸켓 코끼리 보호구역", type: "activity", coordinates: [98.3550, 7.8847], description: "윤리적인 코끼리 체험. 코끼리 먹이주기와 목욕시키기 체험 가능" }
+                    ],
+                    restaurants: [
+                        { name: "Prego Kata Phuket (Italian)", rating: 5.0, reviewCount: "1개", distance: "도보 3분", menu: "정통 이탈리안 피자, 파스타", description_kr: "카타 비치 근처의 유명한 이탈리안 레스토랑입니다. 신선한 재료로 만든 피자와 파스타가 인기입니다." },
+                        { name: "Jay's Kitchen Karon (American, Seafood)", rating: 4.8, reviewCount: "147개", distance: "도보 10분", menu: "아메리칸 그릴, 신선한 해산물", description_kr: "카론 비치 근처의 맛집으로, 맛있는 서양식 그릴 요리와 해산물을 즐길 수 있습니다." },
+                        { name: "Magic Masala Indian Restaurant", rating: 4.7, reviewCount: "350개", distance: "도보 5분", menu: "인도 커리, 탄두리 치킨, 난", description_kr: "카타 비치에 위치한 인도 음식 전문점입니다. 정통 인도 커리와 난이 특히 인기가 많습니다." },
+                        { name: "Sugar Shack (American, International)", rating: 4.6, reviewCount: "419개", distance: "도보 6분", menu: "수제 버거, 프렌치프라이, 쉐이크", description_kr: "맛있는 수제 버거와 푸짐한 서양식 요리를 제공하는 캐주얼 레스토랑입니다." },
+                        { name: "Eightfold Restaurant (Thai)", rating: 4.5, reviewCount: "2,056개", distance: "도보 7분", menu: "팟타이, 레드 커리, 현지 태국 요리", description_kr: "합리적인 가격에 맛있는 태국 음식을 제공하는 인기 식당입니다. 팟타이와 커리가 유명합니다." },
+                        { name: "Sugar and Spice Restaurant (Seafood, Thai)", rating: 4.5, reviewCount: "329개", distance: "도보 8분", menu: "신선한 해산물, 태국 전통 요리", description_kr: "카타 비치 근처의 해산물 전문점으로, 신선한 해산물을 태국식으로 조리해 줍니다." },
+                        { name: "Palm Square (Bar, Sushi)", rating: 4.5, reviewCount: "1,463개", distance: "도보 5분", menu: "스시, 칵테일, 라이브 음악", description_kr: "스시와 다양한 음료를 즐길 수 있는 분위기 좋은 바입니다. 라이브 음악이 있는 날도 있습니다." },
+                        { name: "EAT. Bar and Grill (International)", rating: 4.5, reviewCount: "높음", distance: "차량 5분", menu: "그릴 스테이크, 서양식 요리", description_kr: "고품질의 고기와 다양한 서양식 그릴 요리를 제공하는 레스토랑입니다. 서비스가 좋습니다." },
+                        { name: "On The Rock (Seafood)", rating: 4.5, reviewCount: "높음", distance: "차량 7분", menu: "해산물 요리, 로맨틱 디너", description_kr: "아름다운 바다 전망을 자랑하는 해산물 레스토랑입니다. 특히 일몰 시간에 로맨틱한 분위기를 선사합니다." },
+                        { name: "Two Chefs (Family Restaurant)", rating: 4.0, reviewCount: "높음", distance: "차량 5분", menu: "태국 요리, 스웨덴식 미트볼", description_kr: "다양한 태국 요리와 일부 서양식 메뉴를 제공하는 가족 친화적인 레스토랑 체인입니다." }
+                    ].sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                }
+            ]
+        };
+
+        // 숙소 카드 생성 함수
+        function createAccommodationCard(accommodation) {
+            const restaurantsHtml = accommodation.restaurants && accommodation.restaurants.length > 0 ? `
+                <div class="mt-6 border-t border-gray-200 pt-4">
+                    <h4 class="text-xl font-bold text-gray-800 mb-3">🍽️ 추천 식당 (평점 순):</h4>
+                    <ul class="list-disc list-inside text-lg text-gray-700 space-y-2">
+                        ${accommodation.restaurants.map(restaurant => `
+                            <li>
+                                <span class="font-bold">${restaurant.name}</span>
+                                ${restaurant.rating ? `<span class="ml-2 text-yellow-600 font-bold">★ ${restaurant.rating.toFixed(1)}/5</span>` : ''}
+                                ${restaurant.reviewCount ? `<span class="ml-1 text-gray-500 text-sm">(${restaurant.reviewCount})</span>` : ''}
+                                ${restaurant.distance ? `<span class="ml-1 text-gray-600 text-sm">[예상 거리: ${restaurant.distance}]</span>` : ''}
+                                ${restaurant.menu ? `
+                                    <div class="text-base text-gray-600 mt-1 pl-4">
+                                        <span class="font-semibold">대표 메뉴:</span> ${restaurant.menu}
+                                    </div>
+                                ` : ''}
+                                ${restaurant.description_kr ? `
+                                    <div class="text-base text-gray-600 pl-4">
+                                        ${restaurant.description_kr}
+                                    </div>
+                                ` : ''}
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            ` : '';
+
+            const attractionsHtml = accommodation.attractions && accommodation.attractions.length > 0 ? `
+                <div class="mt-6 border-t border-gray-200 pt-4">
+                    <h4 class="text-xl font-bold text-gray-800 mb-3">🏝️ 주변 관광지:</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${accommodation.attractions.map(attraction => `
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-start">
+                                    <span class="mr-2 text-lg">
+                                        ${attraction.type === 'beach' ? '🏖️' : 
+                                          attraction.type === 'viewpoint' ? '🌅' : 
+                                          attraction.type === 'temple' ? '🛕' : 
+                                          attraction.type === 'landmark' ? '🗿' : 
+                                          attraction.type === 'market' ? '🛍️' : 
+                                          attraction.type === 'activity' ? '🎯' : 
+                                          attraction.type === 'nature' ? '🌳' : 
+                                          attraction.type === 'shopping' ? '🛒' :
+                                          attraction.type === 'entertainment' ? '🎭' : '📍'}
+                                    </span>
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-gray-800">${attraction.name}</div>
+                                        <div class="text-sm text-gray-600 mt-1">${attraction.description}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl flex flex-col md:flex-row mb-8 p-4 md:p-0">
+                    <div class="md:w-1/3 flex-shrink-0">
+                        <img
+                            src="${accommodation.image}"
+                            alt="${accommodation.name}"
+                            class="w-full h-48 md:h-full object-cover rounded-t-lg md:rounded-l-lg md:rounded-t-none"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x400/CCCCCC/333333?text=이미지+로드+실패';"
+                        />
+                    </div>
+                    <div class="p-6 md:w-2/3 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-3xl font-bold text-gray-800 mb-2">${accommodation.name}</h3>
+                            <p class="text-xl text-indigo-600 font-semibold mb-3">${accommodation.period}</p>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-4">${accommodation.description}</p>
+                            <p class="text-md text-gray-600 flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-indigo-500" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                                </svg>
+                                ${accommodation.location}
+                            </p>
+                            ${restaurantsHtml}
+                            ${attractionsHtml}
+                        </div>
+                        <div class="mt-4">
+                            <a
+                                href="${accommodation.mapLink}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M12 1.586A2 2 0 0010.414 0H5a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V4.586A2 2 0 0015.414 3H12V1.586zM11 6a1 1 0 10-2 0v7a1 1 0 102 0V6z" clip-rule="evenodd" />
+                                </svg>
+                                지도에서 보기
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 숙소 카드들을 DOM에 추가
+        const container = document.getElementById('accommodations-container');
+        tripData.accommodations.forEach(accommodation => {
+            container.innerHTML += createAccommodationCard(accommodation);
+        });
+
+        // Mapbox 지도 초기화
+        mapboxgl.accessToken = 'pk.eyJ1IjoiamFld29va3lvbyIsImEiOiJjazdmajUydmMwM2d2M2ZwZnZjbzU0eWJlIn0.RsvvxObRulMO_xkFV_5bXg';
+        
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/streets-v11',
+            center: [98.35, 7.9],
+            zoom: 8.5
+        });
+
+        // 마커 저장용 객체
+        const markers = {
+            accommodations: [],
+            restaurants: [],
+            attractions: []
+        };
+
+        map.on('load', () => {
+            // 푸켓 공항 마커 추가 (시작점)
+            const airportElement = document.createElement('div');
+            airportElement.className = 'custom-marker';
+            airportElement.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                </svg>
+                <div class="text-sm font-bold text-red-600 -mt-2">✈️ 푸켓 국제공항 (시작점)</div>
+            `;
+
+            const airportMarker = new mapboxgl.Marker(airportElement)
+                .setLngLat([98.3090, 8.1140])
+                .setPopup(new mapboxgl.Popup({ offset: 25 })
+                    .setHTML(`<h3>✈️ 푸켓 국제공항 (HKT)</h3><p>여행 시작점</p><p>2025년 9월 21일 도착</p>`))
+                .addTo(map);
+            markers.accommodations.push(airportMarker);
+
+            // 각 숙소에 마커 추가
+            tripData.accommodations.forEach((acc, index) => {
+                const markerElement = document.createElement('div');
+                markerElement.className = 'custom-marker';
+                markerElement.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                    </svg>
+                    <div class="text-sm font-semibold text-gray-800 -mt-2">${index + 1}. ${acc.name}</div>
+                `;
+
+                const accMarker = new mapboxgl.Marker(markerElement)
+                    .setLngLat(acc.coordinates)
+                    .setPopup(new mapboxgl.Popup({ offset: 25 })
+                        .setHTML(`<h3>${acc.name}</h3><p>${acc.period}</p><p>${acc.description}</p>`))
+                    .addTo(map);
+                markers.accommodations.push(accMarker);
+
+                // 식당 마커 추가 (최대 3개만)
+                if (acc.restaurants) {
+                    acc.restaurants.slice(0, 3).forEach(restaurant => {
+                        // 대략적인 위치 계산 (실제 좌표가 없으므로 숙소 근처에 랜덤 배치)
+                        const offset = 0.005;
+                        const restaurantCoords = [
+                            acc.coordinates[0] + (Math.random() - 0.5) * offset,
+                            acc.coordinates[1] + (Math.random() - 0.5) * offset
+                        ];
+
+                        const restaurantElement = document.createElement('div');
+                        restaurantElement.className = 'custom-marker';
+                        restaurantElement.innerHTML = `<span style="font-size: 20px;">🍽️</span>`;
+
+                        const restaurantMarker = new mapboxgl.Marker(restaurantElement)
+                            .setLngLat(restaurantCoords)
+                            .setPopup(new mapboxgl.Popup({ offset: 15 })
+                                .setHTML(`
+                                    <h3 style="font-weight: bold; margin-bottom: 5px;">${restaurant.name}</h3>
+                                    ${restaurant.rating ? `<p>⭐ ${restaurant.rating}/5</p>` : ''}
+                                    ${restaurant.menu ? `<p><b>메뉴:</b> ${restaurant.menu}</p>` : ''}
+                                    ${restaurant.description_kr ? `<p>${restaurant.description_kr}</p>` : ''}
+                                `))
+                            .addTo(map);
+                        restaurantMarker.remove(); // 초기에는 숨김
+                        markers.restaurants.push(restaurantMarker);
+                    });
+                }
+
+                // 관광지 마커 추가
+                if (acc.attractions) {
+                    acc.attractions.forEach(attraction => {
+                        const iconMap = {
+                            'beach': '🏖️',
+                            'viewpoint': '🌅',
+                            'temple': '🛕',
+                            'landmark': '🗿',
+                            'market': '🛍️',
+                            'activity': '🎯',
+                            'nature': '🌳',
+                            'shopping': '🛒',
+                            'entertainment': '🎭'
+                        };
+
+                        const attractionElement = document.createElement('div');
+                        attractionElement.className = 'custom-marker';
+                        attractionElement.innerHTML = `<span style="font-size: 20px;">${iconMap[attraction.type] || '📍'}</span>`;
+
+                        const attractionMarker = new mapboxgl.Marker(attractionElement)
+                            .setLngLat(attraction.coordinates)
+                            .setPopup(new mapboxgl.Popup({ offset: 15 })
+                                .setHTML(`
+                                    <h3 style="font-weight: bold; margin-bottom: 5px;">${attraction.name}</h3>
+                                    <p>${attraction.description}</p>
+                                `))
+                            .addTo(map);
+                        markers.attractions.push(attractionMarker);
+                    });
+                }
+            });
+
+            // 공항을 포함한 전체 이동 경로 추가
+            const routeCoordinates = [
+                [98.3090, 8.1140], // 푸켓 공항 (시작점)
+                ...tripData.accommodations
+                    .filter(acc => acc.coordinates)
+                    .map(acc => acc.coordinates)
+            ];
+
+            if (routeCoordinates.length > 1) {
+                map.addSource('route', {
+                    'type': 'geojson',
+                    'data': {
+                        'type': 'Feature',
+                        'properties': {},
+                        'geometry': {
+                            'type': 'LineString',
+                            'coordinates': routeCoordinates
+                        }
+                    }
+                });
+
+                map.addLayer({
+                    'id': 'route',
+                    'type': 'line',
+                    'source': 'route',
+                    'layout': {
+                        'line-join': 'round',
+                        'line-cap': 'round'
+                    },
+                    'paint': {
+                        'line-color': '#888',
+                        'line-width': 4
+                    }
+                });
+            }
+        });
+
+        // 필터 기능 추가
+        document.getElementById('toggle-accommodations').addEventListener('change', function(e) {
+            markers.accommodations.forEach(marker => {
+                if (e.target.checked) {
+                    marker.addTo(map);
+                } else {
+                    marker.remove();
+                }
+            });
+        });
+
+        document.getElementById('toggle-restaurants').addEventListener('change', function(e) {
+            markers.restaurants.forEach(marker => {
+                if (e.target.checked) {
+                    marker.addTo(map);
+                } else {
+                    marker.remove();
+                }
+            });
+        });
+
+        document.getElementById('toggle-attractions').addEventListener('change', function(e) {
+            markers.attractions.forEach(marker => {
+                if (e.target.checked) {
+                    marker.addTo(map);
+                } else {
+                    marker.remove();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
