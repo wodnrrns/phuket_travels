@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>푸켓 가족 여행 일정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gm-style-iw-d {
+            overflow: auto !important;
+        }
+        .custom-marker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-indigo-100 to-purple-100 font-inter text-gray-900 p-4 sm:p-8 md:p-12">
+        <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 lg:p-12 border border-indigo-200">
+            <!-- 여행 개요 -->
+            <header class="text-center mb-10 pb-6 border-b-2 border-indigo-200">
+                <h1 class="text-5xl font-extrabold text-indigo-700 mb-4">푸켓 가족 여행</h1>
+                <p class="text-2xl text-gray-700 mb-2">2025년 9월 21일 ~ 2025년 10월 2일</p>
+                <p class="text-xl text-gray-600">12일 11박 | 태국 푸켓</p>
+            </header>
+
+            <!-- 숙소별 일정 -->
+            <section class="mb-10">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8 text-center">주요 숙소 및 일정</h2>
+                <div class="space-y-8" id="accommodations-container">
+                    <!-- 숙소 카드들이 JavaScript로 삽입됩니다 -->
+                </div>
+            </section>
+
+            <!-- 푸켓 전체 지도 (Google Maps) -->
+            <section class="mt-12 text-center">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8">푸켓 주요 이동 경로</h2>
+                <div class="bg-gray-100 rounded-xl p-6 shadow-inner border border-gray-300">
+                    <p class="text-lg text-gray-700 mb-4">
+                        아래 지도는 Google Maps를 사용하여 푸켓 내 주요 숙소들의 위치를 <strong>핀으로 표시</strong>하고, 여행 동선에 따른 <strong>예상 경로를 선으로 연결</strong>하여 보여줍니다.
+                    </p>
+                    <!-- 마커 필터 컨트롤 -->
+                    <div class="mb-4 flex flex-wrap justify-center gap-3">
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-accommodations" checked class="form-checkbox h-5 w-5 text-indigo-600">
+                            <span class="ml-2 text-gray-700">🏨 숙소</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-attractions" checked class="form-checkbox h-5 w-5 text-orange-600">
+                            <span class="ml-2 text-gray-700">🏝️ 관광지</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-famous-restaurants" checked class="form-checkbox h-5 w-5 text-red-600">
+                            <span class="ml-2 text-gray-700">⭐ 유명 식당</span>
+                        </label>
+                    </div>
+                    <div id="map" class="w-full rounded-lg shadow-md" style="height: 500px;"></div>
+                    <div class="mt-4 p-3 bg-white rounded-lg">
+                        <div class="text-sm text-gray-600">
+                            <div class="mb-2">
+                                <span class="font-semibold">숙소 & 관광지:</span>
+                                <span class="ml-4">✈️ 공항</span>
+                                <span class="ml-4">🏨 숙소</span>
+                                <span class="ml-4">🏖️ 해변</span>
+                                <span class="ml-4">🌅 전망대</span>
+                                <span class="ml-4">🛕 사원</span>
+                                <span class="ml-4">🛍️ 시장</span>
+                                <span class="ml-4">🎯 액티비티</span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">유명 식당:</span>
+                                <span class="ml-4">⭐ 미슐랭 스타</span>
+                                <span class="ml-4">🌟 미슐랭 가이드</span>
+                                <span class="ml-4">🇰🇷 한국인 인기</span>
+                                <span class="ml-4">🍷 파인다이닝</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="text-center mt-12 pt-6 border-t-2 border-indigo-200 text-gray-600">
+                <p class="text-lg">즐거운 푸켓 가족 여행 되세요!</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmvjucycNaCILJ0xXkeI-vjB6-ld2044g&callback=initMap&libraries=geometry" async defer></script>
+    
+    <script>
+        // 여행 데이터는 그대로 유지...
+        // 이 부분은 다음 편집에서 추가
+    </script>
+</body>
+</html>

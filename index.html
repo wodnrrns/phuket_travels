@@ -6,22 +6,22 @@
     <title>푸켓 가족 여행 일정</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.css" rel="stylesheet">
-    <script src="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.js"></script>
+    <!-- Google Maps API -->
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmvjucycNaCILJ0xXkeI-vjB6-ld2044g&callback=initMap&libraries=marker"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        .mapboxgl-popup {
-            max-width: 200px;
-            font: 400 15px/22px 'Inter', sans-serif;
+        .gm-style-iw {
+            max-width: 250px;
+            font: 400 14px/20px 'Inter', sans-serif;
         }
-        .mapboxgl-popup-content h3 {
+        .gm-style-iw h3 {
             font-weight: bold;
             font-size: 1.1em;
             margin-bottom: 5px;
         }
-        .mapboxgl-popup-content p {
+        .gm-style-iw p {
             font-size: 0.9em;
             margin-bottom: 3px;
         }
@@ -53,10 +53,10 @@
 
             <!-- 푸켓 전체 지도 (Mapbox 적용) -->
             <section class="mt-12 text-center">
-                <h2 class="text-4xl font-bold text-indigo-700 mb-8">푸켓 주요 이동 경로 (Mapbox 지도)</h2>
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8">푸켓 주요 이동 경로</h2>
                 <div class="bg-gray-100 rounded-xl p-6 shadow-inner border border-gray-300">
                     <p class="text-lg text-gray-700 mb-4">
-                        아래 지도는 Mapbox를 사용하여 푸켓 내 주요 숙소들의 위치를 <strong>핀으로 표시</strong>하고, 여행 동선에 따른 <strong>예상 경로를 선으로 연결</strong>하여 보여줍니다. 지도를 확대/축소하거나 이동하여 상세 정보를 확인해 보세요.
+                        아래 지도는 Google Maps를 사용하여 푸켓 내 주요 숙소들의 위치를 <strong>핀으로 표시</strong>하고, 여행 동선에 따른 <strong>예상 경로를 선으로 연결</strong>하여 보여줍니다. 지도를 확대/축소하거나 이동하여 상세 정보를 확인해 보세요.
                     </p>
                     <!-- 마커 필터 컨트롤 -->
                     <div class="mb-4 flex flex-wrap justify-center gap-3">
@@ -548,27 +548,67 @@
             container.innerHTML += createAccommodationCard(accommodation);
         });
 
+        // Google Maps 전역 변수
+        let mainMap;
+        let accommodationMaps = {};
+        
+        // Google Maps 초기화 함수
+        function initMap() {
+            // 메인 지도 초기화
+            mainMap = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: 7.9, lng: 98.35 },
+                zoom: 10,
+                mapTypeId: 'roadmap',
+                styles: [
+                    {
+                        featureType: "poi",
+                        elementType: "labels",
+                        stylers: [{ visibility: "off" }]
+                    }
+                ]
+            });
+            
+            // 메인 지도에 마커 추가
+            initMainMapMarkers();
+            
+            // 각 숙소별 개별 지도 초기화
+            initializeAccommodationMaps();
+        }
+
         // 각 숙소별 개별 지도 초기화 함수
         function initializeAccommodationMaps() {
             tripData.accommodations.forEach(acc => {
                 // 각 숙소별 지도 생성
-                const accMap = new mapboxgl.Map({
-                    container: `map-${acc.id}`,
-                    style: 'mapbox://styles/mapbox/streets-v11',
-                    center: acc.coordinates,
-                    zoom: 13
+                const accMap = new google.maps.Map(document.getElementById(`map-${acc.id}`), {
+                    center: { lat: acc.coordinates[1], lng: acc.coordinates[0] },
+                    zoom: 14,
+                    mapTypeId: 'roadmap'
                 });
+                
+                accommodationMaps[acc.id] = accMap;
 
                 // 숙소 마커 추가
-                const hotelElement = document.createElement('div');
-                hotelElement.className = 'custom-marker';
-                hotelElement.innerHTML = `<span style="font-size: 30px;">🏨</span>`;
-                
-                new mapboxgl.Marker(hotelElement)
-                    .setLngLat(acc.coordinates)
-                    .setPopup(new mapboxgl.Popup({ offset: 25 })
-                        .setHTML(`<h3 style="font-weight: bold;">${acc.name}</h3><p>${acc.location}</p>`))
-                    .addTo(accMap);
+                const hotelMarker = new google.maps.Marker({
+                    position: { lat: acc.coordinates[1], lng: acc.coordinates[0] },
+                    map: accMap,
+                    title: acc.name,
+                    icon: {
+                        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+                                <text x="20" y="30" font-size="30" text-anchor="middle">🏨</text>
+                            </svg>
+                        `),
+                        scaledSize: new google.maps.Size(40, 40)
+                    }
+                });
+
+                const hotelInfoWindow = new google.maps.InfoWindow({
+                    content: `<h3 style="font-weight: bold;">${acc.name}</h3><p>${acc.location}</p>`
+                });
+
+                hotelMarker.addListener('click', () => {
+                    hotelInfoWindow.open(accMap, hotelMarker);
+                });
 
                 // 주변 관광지 마커 추가
                 if (acc.attractions) {
@@ -585,65 +625,72 @@
                             'entertainment': '🎭'
                         };
 
-                        const attractionElement = document.createElement('div');
-                        attractionElement.className = 'custom-marker';
-                        attractionElement.innerHTML = `<span style="font-size: 24px;">${iconMap[attraction.type] || '📍'}</span>`;
+                        const icon = iconMap[attraction.type] || '📍';
+                        const attractionMarker = new google.maps.Marker({
+                            position: { lat: attraction.coordinates[1], lng: attraction.coordinates[0] },
+                            map: accMap,
+                            title: attraction.name,
+                            icon: {
+                                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
+                                        <text x="15" y="25" font-size="24" text-anchor="middle">${icon}</text>
+                                    </svg>
+                                `),
+                                scaledSize: new google.maps.Size(30, 30)
+                            }
+                        });
 
-                        new mapboxgl.Marker(attractionElement)
-                            .setLngLat(attraction.coordinates)
-                            .setPopup(new mapboxgl.Popup({ offset: 15 })
-                                .setHTML(`
-                                    <h3 style="font-weight: bold; margin-bottom: 5px;">${attraction.name}</h3>
-                                    <p style="font-size: 0.9em;">${attraction.description}</p>
-                                `))
-                            .addTo(accMap);
+                        const attractionInfoWindow = new google.maps.InfoWindow({
+                            content: `
+                                <h3 style="font-weight: bold; margin-bottom: 5px;">${attraction.name}</h3>
+                                <p style="font-size: 0.9em;">${attraction.description}</p>
+                            `
+                        });
+
+                        attractionMarker.addListener('click', () => {
+                            attractionInfoWindow.open(accMap, attractionMarker);
+                        });
                     });
                 }
 
                 // 주변 식당 마커 추가 (상위 3개)
                 if (acc.restaurants) {
                     acc.restaurants.slice(0, 3).forEach((restaurant, idx) => {
-                        // 대략적인 위치 계산 (실제 좌표가 없으므로 숙소 근처에 배치)
-                        const angle = (idx * 120) * Math.PI / 180; // 120도씩 분산
-                        const distance = 0.003; // 약 300미터
-                        const restaurantCoords = [
-                            acc.coordinates[0] + distance * Math.cos(angle),
-                            acc.coordinates[1] + distance * Math.sin(angle)
-                        ];
+                        // 대략적인 위치 계산
+                        const angle = (idx * 120) * Math.PI / 180;
+                        const distance = 0.003;
+                        const restaurantLat = acc.coordinates[1] + distance * Math.sin(angle);
+                        const restaurantLng = acc.coordinates[0] + distance * Math.cos(angle);
 
-                        const restaurantElement = document.createElement('div');
-                        restaurantElement.className = 'custom-marker';
-                        restaurantElement.innerHTML = `<span style="font-size: 20px;">🍽️</span>`;
+                        const restaurantMarker = new google.maps.Marker({
+                            position: { lat: restaurantLat, lng: restaurantLng },
+                            map: accMap,
+                            title: restaurant.name,
+                            icon: {
+                                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 25 25">
+                                        <text x="12" y="20" font-size="20" text-anchor="middle">🍽️</text>
+                                    </svg>
+                                `),
+                                scaledSize: new google.maps.Size(25, 25)
+                            }
+                        });
 
-                        new mapboxgl.Marker(restaurantElement)
-                            .setLngLat(restaurantCoords)
-                            .setPopup(new mapboxgl.Popup({ offset: 15 })
-                                .setHTML(`
-                                    <h3 style="font-weight: bold; margin-bottom: 5px;">${restaurant.name}</h3>
-                                    ${restaurant.rating ? `<p>⭐ ${restaurant.rating}/5</p>` : ''}
-                                    ${restaurant.menu ? `<p style="font-size: 0.9em;"><b>메뉴:</b> ${restaurant.menu}</p>` : ''}
-                                `))
-                            .addTo(accMap);
+                        const restaurantInfoWindow = new google.maps.InfoWindow({
+                            content: `
+                                <h3 style="font-weight: bold; margin-bottom: 5px;">${restaurant.name}</h3>
+                                ${restaurant.rating ? `<p>⭐ ${restaurant.rating}/5</p>` : ''}
+                                ${restaurant.menu ? `<p style="font-size: 0.9em;"><b>메뉴:</b> ${restaurant.menu}</p>` : ''}
+                            `
+                        });
+
+                        restaurantMarker.addListener('click', () => {
+                            restaurantInfoWindow.open(accMap, restaurantMarker);
+                        });
                     });
                 }
-
-                // 네비게이션 컨트롤 추가
-                accMap.addControl(new mapboxgl.NavigationControl());
             });
         }
-
-        // DOM이 완전히 로드된 후 개별 지도 초기화
-        setTimeout(initializeAccommodationMaps, 100);
-
-        // Mapbox 지도 초기화
-        mapboxgl.accessToken = 'pk.eyJ1IjoiamFld29va3lvbyIsImEiOiJjazdmajUydmMwM2d2M2ZwZnZjbzU0eWJlIn0.RsvvxObRulMO_xkFV_5bXg';
-        
-        const map = new mapboxgl.Map({
-            container: 'map',
-            style: 'mapbox://styles/mapbox/streets-v11',
-            center: [98.35, 7.9],
-            zoom: 8.5
-        });
 
         // 마커 저장용 객체
         const markers = {
@@ -653,40 +700,63 @@
             famousRestaurants: []
         };
 
-        map.on('load', () => {
+        // 메인 지도에 마커 추가하는 함수
+        function initMainMapMarkers() {
             // 푸켓 공항 마커 추가 (시작점)
-            const airportElement = document.createElement('div');
-            airportElement.className = 'custom-marker';
-            airportElement.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-                </svg>
-                <div class="text-sm font-bold text-red-600 -mt-2">✈️ 푸켓 국제공항 (시작점)</div>
-            `;
+            const airportMarker = new google.maps.Marker({
+                position: { lat: 8.1081, lng: 98.3167 },
+                map: mainMap,
+                title: '푸켓 국제공항',
+                icon: {
+                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+                            <text x="20" y="30" font-size="30" text-anchor="middle">✈️</text>
+                        </svg>
+                    `),
+                    scaledSize: new google.maps.Size(40, 40)
+                }
+            });
 
-            const airportMarker = new mapboxgl.Marker(airportElement)
-                .setLngLat([98.3167, 8.1081])
-                .setPopup(new mapboxgl.Popup({ offset: 25 })
-                    .setHTML(`<h3>✈️ 푸켓 국제공항 (HKT)</h3><p>여행 시작점</p><p>2025년 9월 21일 도착</p>`))
-                .addTo(map);
+            const airportInfoWindow = new google.maps.InfoWindow({
+                content: `<h3>✈️ 푸켓 국제공항 (HKT)</h3><p>여행 시작점</p><p>2025년 9월 21일 도착</p>`
+            });
+
+            airportMarker.addListener('click', () => {
+                airportInfoWindow.open(mainMap, airportMarker);
+            });
+            
             markers.accommodations.push(airportMarker);
 
             // 각 숙소에 마커 추가
             tripData.accommodations.forEach((acc, index) => {
-                const markerElement = document.createElement('div');
-                markerElement.className = 'custom-marker';
-                markerElement.innerHTML = `
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
-                    </svg>
-                    <div class="text-sm font-semibold text-gray-800 -mt-2">${index + 1}. ${acc.name}</div>
-                `;
+                const accMarker = new google.maps.Marker({
+                    position: { lat: acc.coordinates[1], lng: acc.coordinates[0] },
+                    map: mainMap,
+                    title: acc.name,
+                    label: {
+                        text: (index + 1).toString(),
+                        color: 'white',
+                        fontWeight: 'bold'
+                    },
+                    icon: {
+                        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50">
+                                <path d="M20 0C10 0 2 8 2 18c0 10 18 32 18 32s18-22 18-32C38 8 30 0 20 0z" fill="#4F46E5"/>
+                            </svg>
+                        `),
+                        scaledSize: new google.maps.Size(40, 50),
+                        labelOrigin: new google.maps.Point(20, 18)
+                    }
+                });
 
-                const accMarker = new mapboxgl.Marker(markerElement)
-                    .setLngLat(acc.coordinates)
-                    .setPopup(new mapboxgl.Popup({ offset: 25 })
-                        .setHTML(`<h3>${acc.name}</h3><p>${acc.period}</p><p>${acc.description}</p>`))
-                    .addTo(map);
+                const accInfoWindow = new google.maps.InfoWindow({
+                    content: `<h3>${acc.name}</h3><p>${acc.period}</p><p>${acc.description}</p>`
+                });
+
+                accMarker.addListener('click', () => {
+                    accInfoWindow.open(mainMap, accMarker);
+                });
+
                 markers.accommodations.push(accMarker);
 
                 // 식당 마커 추가 (최대 3개만)
