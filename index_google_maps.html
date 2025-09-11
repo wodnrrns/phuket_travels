@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>푸켓 가족 여행 일정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gm-style-iw-d {
+            overflow: auto !important;
+        }
+        .custom-marker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-indigo-100 to-purple-100 font-inter text-gray-900 p-4 sm:p-8 md:p-12">
+        <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 lg:p-12 border border-indigo-200">
+            <!-- 여행 개요 -->
+            <header class="text-center mb-10 pb-6 border-b-2 border-indigo-200">
+                <h1 class="text-5xl font-extrabold text-indigo-700 mb-4">푸켓 가족 여행</h1>
+                <p class="text-2xl text-gray-700 mb-2">2025년 9월 21일 ~ 2025년 10월 2일</p>
+                <p class="text-xl text-gray-600">12일 11박 | 태국 푸켓</p>
+            </header>
+
+            <!-- 숙소별 일정 -->
+            <section class="mb-10">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8 text-center">주요 숙소 및 일정</h2>
+                <div class="space-y-8" id="accommodations-container">
+                    <!-- 숙소 카드들이 JavaScript로 삽입됩니다 -->
+                </div>
+            </section>
+
+            <!-- 푸켓 전체 지도 (Google Maps) -->
+            <section class="mt-12 text-center">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8">푸켓 주요 이동 경로</h2>
+                <div class="bg-gray-100 rounded-xl p-6 shadow-inner border border-gray-300">
+                    <p class="text-lg text-gray-700 mb-4">
+                        아래 지도는 Google Maps를 사용하여 푸켓 내 주요 숙소들의 위치를 <strong>핀으로 표시</strong>하고, 여행 동선에 따른 <strong>예상 경로를 선으로 연결</strong>하여 보여줍니다.
+                    </p>
+                    <!-- 마커 필터 컨트롤 -->
+                    <div class="mb-4 flex flex-wrap justify-center gap-3">
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-accommodations" checked class="form-checkbox h-5 w-5 text-indigo-600">
+                            <span class="ml-2 text-gray-700">🏨 숙소</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-attractions" checked class="form-checkbox h-5 w-5 text-orange-600">
+                            <span class="ml-2 text-gray-700">🏝️ 관광지</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-famous-restaurants" checked class="form-checkbox h-5 w-5 text-red-600">
+                            <span class="ml-2 text-gray-700">⭐ 유명 식당</span>
+                        </label>
+                    </div>
+                    <div id="map" class="w-full rounded-lg shadow-md" style="height: 500px;"></div>
+                    <div class="mt-4 p-3 bg-white rounded-lg">
+                        <div class="text-sm text-gray-600">
+                            <div class="mb-2">
+                                <span class="font-semibold">숙소 & 관광지:</span>
+                                <span class="ml-4">✈️ 공항</span>
+                                <span class="ml-4">🏨 숙소</span>
+                                <span class="ml-4">🏖️ 해변</span>
+                                <span class="ml-4">🌅 전망대</span>
+                                <span class="ml-4">🛕 사원</span>
+                                <span class="ml-4">🛍️ 시장</span>
+                                <span class="ml-4">🎯 액티비티</span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">유명 식당:</span>
+                                <span class="ml-4">⭐ 미슐랭 스타</span>
+                                <span class="ml-4">🌟 미슐랭 가이드</span>
+                                <span class="ml-4">🇰🇷 한국인 인기</span>
+                                <span class="ml-4">🍷 파인다이닝</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="text-center mt-12 pt-6 border-t-2 border-indigo-200 text-gray-600">
+                <p class="text-lg">즐거운 푸켓 가족 여행 되세요!</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Google Maps API (마지막에 로드) -->
+    <script async defer 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmvjucycNaCILJ0xXkeI-vjB6-ld2044g&callback=initMap&libraries=geometry">
+    </script>
+    
+    <script>
+        // 푸켓 유명 식당 데이터 (미슐랭, 한국인 인기 식당)
+        const famousRestaurants = [
+            { 
+                name: "Blue Elephant Phuket", 
+                type: "michelin",
+                coordinates: [98.3719, 7.8840],
+                description: "미슐랭 가이드 식당. 왕실 태국 요리 전문",
+                cuisine: "태국 고급 요리",
+                priceRange: "$$$$",
+                mustTry: "로열 태국 코스 요리",
+                address: "Phuket Town"
+            },
+            { 
+                name: "PRU Restaurant", 
+                type: "michelin-star",
+                coordinates: [98.2950, 7.8100],
+                description: "미슐랭 1스타. 푸켓 최초 미슐랭 스타 레스토랑",
+                cuisine: "모던 유러피안",
+                priceRange: "$$$$",
+                mustTry: "6코스 테이스팅 메뉴",
+                address: "Trisara Resort"
+            },
+            { 
+                name: "Kan Eang@Pier", 
+                type: "korean-favorite",
+                coordinates: [98.4055, 7.8174],
+                description: "한국인 필수 코스. 바다 위 해산물 레스토랑",
+                cuisine: "태국 해산물",
+                priceRange: "$$$",
+                mustTry: "랍스터 BBQ, 똠얌꿍",
+                address: "Chalong Pier"
+            },
+            { 
+                name: "Raya Restaurant", 
+                type: "korean-favorite",
+                coordinates: [98.3911, 7.8827],
+                description: "100년 전통 푸켓 로컬 맛집",
+                cuisine: "푸켓 전통 요리",
+                priceRange: "$$",
+                mustTry: "크랩 커리, 푸켓식 호빵",
+                address: "Phuket Town"
+            }
+        ];
+
+        // 여행 일정 데이터
+        const tripData = {
+            accommodations: [
+                {
+                    id: "airport",
+                    name: "더 벨 에어포트 푸켓 호텔",
+                    period: "2025년 9월 21일 ~ 9월 22일 (1박)",
+                    description: "푸켓 국제공항 인근에 위치한 호텔에서 첫날 편안하게 휴식하며 여행 시작",
+                    location: "푸켓 국제공항 (HKT) 주변",
+                    image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&h=400&fit=crop&q=80",
+                    mapLink: "https://www.google.com/maps/search/The+Bell+Airport+Phuket+Hotel",
+                    coordinates: [98.3167, 8.1081],
+                    attractions: [
+                        { name: "나이양 비치", type: "beach", coordinates: [98.2969, 8.0873], description: "공항에서 가까운 조용한 해변" }
+                    ]
+                },
+                {
+                    id: "karon",
+                    name: "슈가 마리나 호텔 - ART - 카론 비치",
+                    period: "2025년 9월 22일 ~ 9월 28일 (6박)",
+                    description: "카론 비치 근처의 호텔에서 푸켓의 아름다운 해변과 다양한 레스토랑, 활동을 즐기는 여유로운 일정",
+                    location: "카론 비치",
+                    image: "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600&h=400&fit=crop&q=80",
+                    mapLink: "https://www.google.com/maps/search/Sugar+Marina+Hotel+ART+Karon+Beach",
+                    coordinates: [98.3003, 7.8269],
+                    attractions: [
+                        { name: "카론 비치", type: "beach", coordinates: [98.2816, 7.8465], description: "푸켓에서 세 번째로 긴 해변" },
+                        { name: "빅부다", type: "landmark", coordinates: [98.3125, 7.8074], description: "높이 45m의 거대한 하얀 불상" }
+                    ]
+                },
+                {
+                    id: "clubmed",
+                    name: "클럽메드 푸켓",
+                    period: "2025년 9월 28일 ~ 10월 2일 (4박)",
+                    description: "클럽메드 푸켓에서 다양한 액티비티와 편안한 휴식",
+                    location: "클럽메드 푸켓",
+                    image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop&q=80",
+                    mapLink: "https://www.google.com/maps/place/Club+Med+Phuket",
+                    coordinates: [98.2919, 7.8278],
+                    attractions: [
+                        { name: "카타 비치", type: "beach", coordinates: [98.2963, 7.8213], description: "서핑과 스노클링에 적합한 해변" }
+                    ]
+                }
+            ]
+        };
+
+        // Google Maps 전역 변수
+        let mainMap;
+        let markers = {
+            accommodations: [],
+            attractions: [],
+            famousRestaurants: []
+        };
+
+        // Google Maps 초기화 함수
+        function initMap() {
+            // 메인 지도 초기화
+            mainMap = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: 7.9, lng: 98.35 },
+                zoom: 10,
+                mapTypeId: 'roadmap'
+            });
+
+            // 공항 마커
+            const airportMarker = new google.maps.Marker({
+                position: { lat: 8.1081, lng: 98.3167 },
+                map: mainMap,
+                title: '푸켓 국제공항',
+                icon: {
+                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('✈️'),
+                    scaledSize: new google.maps.Size(30, 30)
+                }
+            });
+            markers.accommodations.push(airportMarker);
+
+            // 숙소 마커
+            tripData.accommodations.forEach((acc, index) => {
+                const marker = new google.maps.Marker({
+                    position: { lat: acc.coordinates[1], lng: acc.coordinates[0] },
+                    map: mainMap,
+                    title: acc.name,
+                    label: (index + 1).toString()
+                });
+                
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `<h3>${acc.name}</h3><p>${acc.period}</p>`
+                });
+                
+                marker.addListener('click', () => {
+                    infoWindow.open(mainMap, marker);
+                });
+                
+                markers.accommodations.push(marker);
+
+                // 관광지 마커
+                if (acc.attractions) {
+                    acc.attractions.forEach(attraction => {
+                        const attMarker = new google.maps.Marker({
+                            position: { lat: attraction.coordinates[1], lng: attraction.coordinates[0] },
+                            map: mainMap,
+                            title: attraction.name,
+                            icon: {
+                                path: google.maps.SymbolPath.CIRCLE,
+                                scale: 8,
+                                fillColor: '#FFA500',
+                                fillOpacity: 0.8,
+                                strokeColor: 'white',
+                                strokeWeight: 2
+                            }
+                        });
+                        
+                        const attInfoWindow = new google.maps.InfoWindow({
+                            content: `<h3>${attraction.name}</h3><p>${attraction.description}</p>`
+                        });
+                        
+                        attMarker.addListener('click', () => {
+                            attInfoWindow.open(mainMap, attMarker);
+                        });
+                        
+                        markers.attractions.push(attMarker);
+                    });
+                }
+            });
+
+            // 유명 식당 마커
+            famousRestaurants.forEach(restaurant => {
+                let iconColor = '#FF0000';
+                if (restaurant.type === 'michelin-star') iconColor = '#FFD700';
+                else if (restaurant.type === 'michelin') iconColor = '#FFA500';
+                else if (restaurant.type === 'korean-favorite') iconColor = '#0000FF';
+
+                const restMarker = new google.maps.Marker({
+                    position: { lat: restaurant.coordinates[1], lng: restaurant.coordinates[0] },
+                    map: mainMap,
+                    title: restaurant.name,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 10,
+                        fillColor: iconColor,
+                        fillOpacity: 0.9,
+                        strokeColor: 'white',
+                        strokeWeight: 2
+                    }
+                });
+                
+                const restInfoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="max-width: 250px;">
+                            <h3>${restaurant.name}</h3>
+                            <p><strong>${restaurant.description}</strong></p>
+                            <p>요리: ${restaurant.cuisine}</p>
+                            <p>가격대: ${restaurant.priceRange}</p>
+                            <p>추천: ${restaurant.mustTry}</p>
+                        </div>
+                    `
+                });
+                
+                restMarker.addListener('click', () => {
+                    restInfoWindow.open(mainMap, restMarker);
+                });
+                
+                markers.famousRestaurants.push(restMarker);
+            });
+
+            // 경로 그리기
+            const routeCoordinates = [
+                { lat: 8.1081, lng: 98.3167 }, // 공항
+                ...tripData.accommodations.map(acc => ({
+                    lat: acc.coordinates[1],
+                    lng: acc.coordinates[0]
+                }))
+            ];
+
+            const routePath = new google.maps.Polyline({
+                path: routeCoordinates,
+                geodesic: true,
+                strokeColor: '#4F46E5',
+                strokeOpacity: 0.8,
+                strokeWeight: 3
+            });
+
+            routePath.setMap(mainMap);
+
+            // 필터 이벤트 리스너
+            document.getElementById('toggle-accommodations').addEventListener('change', function(e) {
+                markers.accommodations.forEach(marker => {
+                    marker.setMap(e.target.checked ? mainMap : null);
+                });
+            });
+
+            document.getElementById('toggle-attractions').addEventListener('change', function(e) {
+                markers.attractions.forEach(marker => {
+                    marker.setMap(e.target.checked ? mainMap : null);
+                });
+            });
+
+            document.getElementById('toggle-famous-restaurants').addEventListener('change', function(e) {
+                markers.famousRestaurants.forEach(marker => {
+                    marker.setMap(e.target.checked ? mainMap : null);
+                });
+            });
+        }
+
+        // 숙소 카드 생성
+        function createAccommodationCard(accommodation) {
+            return `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col md:flex-row mb-8">
+                    <div class="md:w-1/3">
+                        <img src="${accommodation.image}" alt="${accommodation.name}" 
+                             class="w-full h-48 md:h-full object-cover">
+                    </div>
+                    <div class="p-6 md:w-2/3">
+                        <h3 class="text-3xl font-bold text-gray-800 mb-2">${accommodation.name}</h3>
+                        <p class="text-xl text-indigo-600 font-semibold mb-3">${accommodation.period}</p>
+                        <p class="text-lg text-gray-700 mb-4">${accommodation.description}</p>
+                        <p class="text-md text-gray-600 mb-4">📍 ${accommodation.location}</p>
+                        <div id="map-${accommodation.id}" class="w-full h-64 rounded-lg mb-4"></div>
+                        <a href="${accommodation.mapLink}" target="_blank" 
+                           class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white rounded-full hover:bg-indigo-700">
+                            지도에서 보기
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // DOM 로드 시 숙소 카드 추가
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('accommodations-container');
+            tripData.accommodations.forEach(accommodation => {
+                container.innerHTML += createAccommodationCard(accommodation);
+            });
+        });
+
+        // 개별 숙소 지도 초기화
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                tripData.accommodations.forEach(acc => {
+                    const mapElement = document.getElementById(`map-${acc.id}`);
+                    if (mapElement) {
+                        const accMap = new google.maps.Map(mapElement, {
+                            center: { lat: acc.coordinates[1], lng: acc.coordinates[0] },
+                            zoom: 14,
+                            mapTypeId: 'roadmap'
+                        });
+
+                        new google.maps.Marker({
+                            position: { lat: acc.coordinates[1], lng: acc.coordinates[0] },
+                            map: accMap,
+                            title: acc.name
+                        });
+                    }
+                });
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
