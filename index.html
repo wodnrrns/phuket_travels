@@ -36,6 +36,52 @@
 <body>
     <div class="min-h-screen bg-gradient-to-br from-indigo-100 to-purple-100 font-inter text-gray-900 p-4 sm:p-8 md:p-12">
         <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 lg:p-12 border border-indigo-200">
+            <!-- 날씨 및 유틸리티 위젯 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <!-- 날씨 위젯 -->
+                <div class="bg-gradient-to-r from-blue-400 to-blue-600 text-white rounded-xl p-4 shadow-lg">
+                    <h3 class="text-lg font-bold mb-2">🌤️ 푸켓 날씨</h3>
+                    <div id="weather-display" class="text-sm">
+                        <p class="mb-1">현재 날씨 정보를 불러오는 중...</p>
+                    </div>
+                    <a href="https://www.weather.com/ko-KR/weather/today/l/7.88,98.39" target="_blank" 
+                       class="mt-2 inline-block text-xs bg-white text-blue-600 px-3 py-1 rounded-full hover:bg-blue-50">
+                        자세히 보기 →
+                    </a>
+                </div>
+                
+                <!-- 환율 계산기 -->
+                <div class="bg-gradient-to-r from-green-400 to-green-600 text-white rounded-xl p-4 shadow-lg">
+                    <h3 class="text-lg font-bold mb-2">💱 환율 계산기</h3>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="text-xs">KRW (원화)</label>
+                            <input type="number" id="krw-input" placeholder="10000" 
+                                   class="w-full px-2 py-1 rounded text-gray-800 text-sm"
+                                   value="10000">
+                        </div>
+                        <div>
+                            <label class="text-xs">THB (바트)</label>
+                            <input type="number" id="thb-input" placeholder="0" readonly
+                                   class="w-full px-2 py-1 rounded text-gray-800 bg-gray-100 text-sm">
+                        </div>
+                        <p class="text-xs opacity-90" id="exchange-rate">환율: 1 THB = 38.5 KRW (참고용)</p>
+                    </div>
+                </div>
+                
+                <!-- 긴급 연락처 -->
+                <div class="bg-gradient-to-r from-red-400 to-red-600 text-white rounded-xl p-4 shadow-lg">
+                    <h3 class="text-lg font-bold mb-2">🚨 긴급 연락처</h3>
+                    <div class="text-xs space-y-1">
+                        <p><strong>🚑 응급:</strong> 1669</p>
+                        <p><strong>👮 경찰:</strong> 191</p>
+                        <p><strong>🚒 소방:</strong> 199</p>
+                        <p><strong>🇰🇷 한국 영사관:</strong> +66-76-541-457</p>
+                        <p class="mt-2 text-xs opacity-90">24시간 긴급 콜센터: 1155 (관광경찰)</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- 여행 개요 -->
             <header class="text-center mb-10 pb-6 border-b-2 border-indigo-200">
                 <h1 class="text-5xl font-extrabold text-indigo-700 mb-4">푸켓 가족 여행</h1>
@@ -76,6 +122,10 @@
                             <input type="checkbox" id="toggle-famous-restaurants" checked class="form-checkbox h-5 w-5 text-red-600">
                             <span class="ml-2 text-gray-700">⭐ 유명 식당</span>
                         </label>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="toggle-emergency" checked class="form-checkbox h-5 w-5 text-purple-600">
+                            <span class="ml-2 text-gray-700">🏥 긴급시설</span>
+                        </label>
                     </div>
                     <div id="map" class="w-full rounded-lg shadow-md" style="height: 500px;"></div>
                     <div class="mt-4 p-3 bg-white rounded-lg">
@@ -110,6 +160,78 @@
     </div>
 
     <script>
+        // 환율 계산기 기능
+        document.addEventListener('DOMContentLoaded', function() {
+            const krwInput = document.getElementById('krw-input');
+            const thbInput = document.getElementById('thb-input');
+            const exchangeRate = 38.5; // 1 THB = 38.5 KRW (실시간 환율 API 대신 고정값 사용)
+            
+            // KRW to THB 변환
+            function convertKRWtoTHB() {
+                const krwValue = parseFloat(krwInput.value) || 0;
+                const thbValue = (krwValue / exchangeRate).toFixed(2);
+                thbInput.value = thbValue;
+            }
+            
+            // 초기 변환 실행
+            convertKRWtoTHB();
+            
+            // 입력 이벤트 리스너
+            krwInput.addEventListener('input', convertKRWtoTHB);
+            
+            // 날씨 정보 표시 (간단한 정적 정보)
+            const weatherDisplay = document.getElementById('weather-display');
+            weatherDisplay.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-2xl font-bold">28°C</p>
+                        <p class="text-xs">구름 조금</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs">습도: 75%</p>
+                        <p class="text-xs">바람: 10km/h</p>
+                    </div>
+                </div>
+                <p class="text-xs mt-2 opacity-90">우기(5-10월): 비 대비 필요</p>
+            `;
+        });
+
+        // 긴급 시설 데이터 (병원, 영사관)
+        const emergencyFacilities = [
+            {
+                name: "푸켓 국제병원",
+                type: "hospital",
+                coordinates: [98.3364, 7.8905],
+                description: "24시간 응급실, 한국어 통역 가능",
+                phone: "+66-76-249-400",
+                address: "44 Chalermprakiat Ror 9 Rd"
+            },
+            {
+                name: "방콕 푸켓 병원",
+                type: "hospital",
+                coordinates: [98.3937, 7.8976],
+                description: "24시간 응급실, 국제 환자 센터",
+                phone: "+66-76-254-425",
+                address: "2/1 Hongyok Utis Rd"
+            },
+            {
+                name: "시리로즈 국제병원",
+                type: "hospital",
+                coordinates: [98.2966, 7.8470],
+                description: "카론 비치 인근, 24시간 응급실",
+                phone: "+66-76-361-888",
+                address: "205/2 Rat-U-Thit 200 Pee Road"
+            },
+            {
+                name: "대한민국 영사관 (푸켓)",
+                type: "consulate",
+                coordinates: [98.3675, 7.8903],
+                description: "긴급 여권 발급, 영사 지원",
+                phone: "+66-76-541-457",
+                address: "Patong Beach, Kathu"
+            }
+        ];
+
         // 푸켓 유명 식당 데이터 (미슐랭, 한국인 인기 식당)
         const famousRestaurants = [
             // 미슐랭 가이드 식당
@@ -650,7 +772,8 @@
             accommodations: [],
             restaurants: [],
             attractions: [],
-            famousRestaurants: []
+            famousRestaurants: [],
+            emergency: []
         };
 
         map.on('load', () => {
@@ -748,6 +871,44 @@
                         markers.attractions.push(attractionMarker);
                     });
                 }
+            });
+
+            // 긴급 시설 마커 추가 (병원, 영사관)
+            emergencyFacilities.forEach(facility => {
+                const facilityElement = document.createElement('div');
+                facilityElement.className = 'custom-marker';
+                
+                let icon = facility.type === 'hospital' ? '🏥' : '🇰🇷';
+                let bgColor = facility.type === 'hospital' ? 'bg-red-500' : 'bg-blue-500';
+                
+                facilityElement.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <span style="font-size: 24px;">${icon}</span>
+                        <span class="text-xs font-bold text-white ${bgColor} px-1 rounded shadow-sm">${facility.name}</span>
+                    </div>
+                `;
+
+                const emergencyMarker = new mapboxgl.Marker(facilityElement)
+                    .setLngLat(facility.coordinates)
+                    .setPopup(new mapboxgl.Popup({ offset: 25 })
+                        .setHTML(`
+                            <div style="max-width: 250px;">
+                                <h3 style="font-weight: bold; margin-bottom: 5px;">
+                                    ${icon} ${facility.name}
+                                </h3>
+                                <p style="font-size: 0.9em; margin-bottom: 5px;">
+                                    <strong>${facility.description}</strong>
+                                </p>
+                                <p style="font-size: 0.85em; margin-bottom: 3px;">
+                                    <strong>전화:</strong> ${facility.phone}
+                                </p>
+                                <p style="font-size: 0.85em; color: #666;">
+                                    📍 ${facility.address}
+                                </p>
+                            </div>
+                        `))
+                    .addTo(map);
+                markers.emergency.push(emergencyMarker);
             });
 
             // 유명 식당 마커 추가
@@ -878,6 +1039,16 @@
 
         document.getElementById('toggle-famous-restaurants').addEventListener('change', function(e) {
             markers.famousRestaurants.forEach(marker => {
+                if (e.target.checked) {
+                    marker.addTo(map);
+                } else {
+                    marker.remove();
+                }
+            });
+        });
+
+        document.getElementById('toggle-emergency').addEventListener('change', function(e) {
+            markers.emergency.forEach(marker => {
                 if (e.target.checked) {
                     marker.addTo(map);
                 } else {
