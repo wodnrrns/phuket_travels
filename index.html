@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>푸켓 가족 여행 일정</title>
+    <!-- Tailwind CSS CDN (개발용 - 프로덕션에서는 PostCSS 플러그인 사용 권장) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.css" rel="stylesheet">
     <script src="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.js"></script>
-    <!-- Google Places API for real photos -->
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmvjucycNaCILJ0xXkeI-vjB6-ld2044g&libraries=places"></script>
+    <!-- Google Places API for real photos (async loading for better performance) -->
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmvjucycNaCILJ0xXkeI-vjB6-ld2044g&libraries=places&loading=async"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -493,7 +494,7 @@
                         "https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&w=1200&h=800",
                         "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&w=1200&h=800",
                         "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&w=1200&h=800"
-                    ],</                    
+                    ],
                     mapLink: "https://www.google.com/maps/search/The+Bell+Airport+Phuket+Hotel",
                     coordinates: [98.3167, 8.1081],
                     attractions: [
