@@ -8,6 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.css" rel="stylesheet">
     <script src="https://api.mapbox.com/mapbox-gl-js/v2.10.0/mapbox-gl.js"></script>
+    <!-- Google Places API for real photos -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmvjucycNaCILJ0xXkeI-vjB6-ld2044g&libraries=places"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -157,6 +159,24 @@
             <!-- 숙소별 일정 -->
             <section class="mb-10">
                 <h2 class="text-4xl font-bold text-indigo-700 mb-8 text-center">주요 숙소 및 일정</h2>
+                
+                <!-- 이미지 출처 안내 -->
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-blue-700">
+                                <strong>팁:</strong> 실제 호텔 사진을 보시려면 각 숙소의 "지도에서 보기" 버튼을 클릭하여 Google Maps에서 확인하세요. 
+                                현재 표시된 이미지는 푸켓의 대표적인 리조트 이미지입니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="space-y-8" id="accommodations-container">
                     <!-- 숙소 카드들이 JavaScript로 삽입됩니다 -->
                 </div>
@@ -467,12 +487,13 @@
                     period: "2025년 9월 21일 ~ 9월 22일 (1박)",
                     description: "푸켓 국제공항 인근에 위치한 호텔에서 첫날 편안하게 휴식하며 여행 시작",
                     location: "푸켓 국제공항 (HKT) 주변",
+                    // Pexels의 푸켓/태국 리조트 이미지 (무료 사용 가능)
                     images: [
-                        "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=1200&h=800&fit=crop&q=80"
-                    ],
+                        "https://images.pexels.com/photos/1179156/pexels-photo-1179156.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&w=1200&h=800"
+                    ],</                    
                     mapLink: "https://www.google.com/maps/search/The+Bell+Airport+Phuket+Hotel",
                     coordinates: [98.3167, 8.1081],
                     attractions: [
@@ -495,11 +516,12 @@
                     period: "2025년 9월 22일 ~ 9월 28일 (6박)",
                     description: "카론 비치 근처의 호텔에서 푸켓의 아름다운 해변과 다양한 레스토랑, 활동을 즐기는 여유로운 일정",
                     location: "카론 비치",
+                    // Pexels의 카론 비치 및 푸켓 해변 리조트 이미지
                     images: [
-                        "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1602002418082-a4443e081dd1?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1200&h=800&fit=crop&q=80"
+                        "https://images.pexels.com/photos/1450360/pexels-photo-1450360.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/2373201/pexels-photo-2373201.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/1268871/pexels-photo-1268871.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg?auto=compress&w=1200&h=800"
                     ],
                     mapLink: "https://www.google.com/maps/search/Sugar+Marina+Hotel+ART+Karon+Beach",
                     coordinates: [98.3003, 7.8269],
@@ -526,11 +548,12 @@
                     period: "2025년 9월 28일 ~ 10월 2일 (4박)",
                     description: "클럽메드 푸켓에서 다양한 액티비티(수영, 골프, 요가 등)와 편안한 휴식을 즐기며 가족들과 즐거운 시간",
                     location: "클럽메드 푸켓 (카론 비치 근처)",
+                    // Pexels의 클럽메드 스타일 올인클루시브 리조트 이미지
                     images: [
-                        "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1559508551-44bff1de756b?w=1200&h=800&fit=crop&q=80",
-                        "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200&h=800&fit=crop&q=80"
+                        "https://images.pexels.com/photos/1320686/pexels-photo-1320686.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/261204/pexels-photo-261204.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/2507010/pexels-photo-2507010.jpeg?auto=compress&w=1200&h=800",
+                        "https://images.pexels.com/photos/2096983/pexels-photo-2096983.jpeg?auto=compress&w=1200&h=800"
                     ],
                     mapLink: "https://www.google.com/maps/place/Club+Med+Phuket",
                     coordinates: [98.2919, 7.8278],
